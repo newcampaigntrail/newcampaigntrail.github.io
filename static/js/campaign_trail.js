@@ -54,6 +54,10 @@ e.finalPercentDigits = 1; // for PV % in final results
 e.statePercentDigits = 2;
 e.SelAnsContText = "Please select an answer before continuing!";
 
+e.visit_increase = 0.005;
+e.visits_frequency = 2;
+e.seatName = "Electoral Votes"
+
 function substitutePlaceholders(str) {
   if (!str || typeof str !== "string") return str;
   return str.replace(/\{\{(.*?)\}\}/g, (_, varName) => {
@@ -771,6 +775,12 @@ encrypted = Math.round(Math.random() * 100)
 t = ""
 nnn = ""
 
+function isVisitQuestion(questionNumber) {
+    const frequency = Number(e.visits_frequency)
+    if (!Number.isInteger(frequency) || frequency <= 0) return false
+    return questionNumber % frequency === 0
+}
+
 function switchPV() {
     // switchingEst, rrr, _, pvswitcher
     swE = document.getElementById("switchingEst")
@@ -1316,7 +1326,7 @@ function divideElectoralVotesProp(e, t) {
         let our_info = campaignTrail_temp.shining_info.find(f=>f.pk === e.election_id&&f.candidate===e.candidate_id);
 
         // opponent visit logic
-        if ((e.question_number + 1) % 2 == 0 && 1 == e.election_json.find(f=>f.pk===e.election_id).fields.has_visits) {
+        if (isVisitQuestion(e.question_number + 1) && 1 == e.election_json.find(f=>f.pk===e.election_id).fields.has_visits) {
             const active_opps = e.opponents_list.filter(f=>e.candidate_json.find(_f=>_f.pk===f).fields.is_active === 1);
 
             // calculate closest state for each oppo
@@ -1496,7 +1506,9 @@ function divideElectoralVotesProp(e, t) {
                     stateSpecificHoverStyles: t
                 }
             }();
-            $("#map_container").usmap(lTemp), $("#ok_button").click(function() {
+            $("#map_container").usmap(lTemp)
+            if (window.MapLayers) window.MapLayers.setupMap()
+            $("#ok_button").click(function() {
                 $("#election_night_overlay").remove(), $("#election_night_window").remove()
             }), $("#final_result_button").click(function() {
                 clearTimeout(results_timeout), $("#map_footer").html("<i>Processing Results, wait one moment...</i>");
@@ -1557,6 +1569,7 @@ function divideElectoralVotesProp(e, t) {
                     $("#game_window").html("");
                     $("#game_window").html('        <div class="game_header">            ' + corrr + '        </div>        <div id="main_content_area">            <div id="map_container"></div>            <div id="menu_container">                <div id="overall_result_container">                    <div id="overall_result">                        <h3>ELECTION TALLY</h3>                        <ul>' + r + "</ul>                        <p>" + h + "% complete</br>" + o + ' to win</p>                    </div>                </div>                <div id="state_result_container">' + g + '</div>            </div>        </div>        <div id="map_footer">        <button id="final_result_button">Go to Final Results</button>        </div>');
                     $("#map_container").usmap(p);
+                    if (window.MapLayers) window.MapLayers.setupMap(i);
                     $("#final_result_button").click(function() {
                         clearTimeout(results_timeout), $("#map_footer").html("<i>Processing Results, wait one moment...</i>");
                         v(500);
@@ -1922,7 +1935,7 @@ function divideElectoralVotesProp(e, t) {
                 return false
             }
             var i = S(e.election_id);
-            if (((e.question_number - 1) % 2 != 0 && 1 == e.election_json[i].fields.has_visits)) {
+            if ((isVisitQuestion(e.question_number) && 1 == e.election_json[i].fields.has_visits)) {
                 return false
             }
             if (e.question_number == e.global_parameter_json[0].fields.question_count) {
@@ -1939,6 +1952,7 @@ function divideElectoralVotesProp(e, t) {
         let rr = A(returnType = 2)
         rFuncRes = rFunc(rr, 0);
         $("#map_container").usmap(rFuncRes)
+        if (window.MapLayers) window.MapLayers.setupMap()
         $("#main_content_area")[0].style.display="none"
 
         return true;
@@ -2000,12 +2014,13 @@ function divideElectoralVotesProp(e, t) {
             } else {
                 e.final_state_results = A(1), electionNight();
             }
-        } else if (e.question_number % 2 == 0) {
+        } else if (isVisitQuestion(e.question_number)) {
             var i = S(e.election_id);
             1 == e.election_json[i].fields.has_visits ? function(e) {
                 $("#game_window").html('        <div class="game_header">            ' + corrr + '        </div>        <div id="main_content_area">            <div id="map_container"></div>            <div id="menu_container">                <div id="overall_result_container">                    <div id="overall_result">                        <h3>ESTIMATED SUPPORT</h3>                        <p>Click on a state to view more info.</p>                    </div>                </div>                <div id="state_result_container">                    <div id="state_info">                        <h3>STATE SUMMARY</h3>                        <p>Click/hover on a state to view more info.</p>                        <p>Precise results will be available on election night.</p>                    </div>                </div>            </div>        </div>        <p class="visit_text"><font size="2">Use this map to click on the next state you wish to visit. Choose wisely             and focus your efforts where they will have the most impact.</p>        </div>        ');
                 var t = rFunc(e, 1);
                 $("#map_container").usmap(t)
+                if (window.MapLayers) window.MapLayers.setupMap()
             }(t) : o(t)
         } else o(t)
         if ($("#importfile")[0].value != "") {
@@ -2132,7 +2147,9 @@ function divideElectoralVotesProp(e, t) {
                     stateSpecificHoverStyles: t
                 }
             }();
-            $("#map_container").usmap(lTemp), $("#ok_button").click(function() {
+            $("#map_container").usmap(lTemp)
+            if (window.MapLayers) window.MapLayers.setupMap()
+            $("#ok_button").click(function() {
                 $("#election_night_overlay").remove(), $("#election_night_window").remove()
             }), $("#final_result_button").click(function() {
                 clearTimeout(results_timeout), $("#map_footer").html("<i>Processing Results, wait one moment...</i>");
@@ -2194,6 +2211,7 @@ function divideElectoralVotesProp(e, t) {
                     $("#game_window").html("");
                     $("#game_window").html('        <div class="game_header">            ' + corrr + '        </div>        <div id="main_content_area">            <div id="map_container"></div>            <div id="menu_container">                <div id="overall_result_container">                    <div id="overall_result">                        <h3>ELECTION TALLY</h3>                        <ul>' + r + "</ul>                        <p>" + h + "% complete</br>" + '</div>                </div>                <div id="state_result_container">' + g + '</div>            </div>        </div>        <div id="map_footer">        <button id="final_result_button">Go back to questions</button>        </div>');
                     $("#map_container").usmap(p);
+                    if (window.MapLayers) window.MapLayers.setupMap(i);
                     $("#final_result_button").click(function() {
                         clearTimeout(results_timeout), $("#map_footer").html("<i>Processing Results, wait one moment...</i>");
                         e.question_number++;
@@ -2213,6 +2231,43 @@ function divideElectoralVotesProp(e, t) {
                 }(0, 0)
             }, 2e3)
         })
+    }
+
+    function updateUsMapStyles(config) {
+        const $map = $("#map_container")
+        const plugin = $map.data("plugin-usmap")
+        if (!plugin) {
+            if ($map.length) {
+                $map.usmap(config)
+                if (window.MapLayers) window.MapLayers.setupMap()
+            }
+            return
+        }
+
+        const options = [
+            "stateStyles",
+            "stateHoverStyles",
+            "stateSpecificStyles",
+            "stateSpecificHoverStyles",
+            "click",
+            "mouseover"
+        ]
+        for (const option of options) {
+            if (config[option]) plugin.options[option] = config[option]
+        }
+
+        const styles = plugin.options.stateSpecificStyles || {}
+        for (const abbr in styles) {
+            if (!Object.prototype.hasOwnProperty.call(styles, abbr)) continue
+            const shape = plugin.stateShapes[abbr]
+            const style = styles[abbr] || {}
+            if (shape) {
+                const attrs = {}
+                if (style.fill) attrs.fill = style.fill
+                if (style["fill-opacity"] != null) attrs["fill-opacity"] = style["fill-opacity"]
+                shape.attr(attrs)
+            }
+        }
     }
 
     function openMap(_e) {
@@ -2236,6 +2291,7 @@ function divideElectoralVotesProp(e, t) {
             var t = rFunc(_e, 0);
 
             $("#map_container").usmap(t)
+            if (window.MapLayers) window.MapLayers.setupMap()
         }
         //endTime = performance.now();
         $("#resume_questions_button").click(function() {
@@ -2246,13 +2302,15 @@ function divideElectoralVotesProp(e, t) {
                 o(_e)
         })
         $("#margin_switcher").click(function() {
-            if (campaignTrail_temp.margin_format == "#C9C9C9") {
+            if (String(campaignTrail_temp.margin_format).toUpperCase() == "#C9C9C9") {
                 campaignTrail_temp.margin_format = "#FFFFFF"
             } else {
                 campaignTrail_temp.margin_format = "#C9C9C9"
             }
             window.localStorage.setItem("margin_form", campaignTrail_temp.margin_format)
-            o(_e)
+            var mapOptions = rFunc(_e, 0)
+            updateUsMapStyles(mapOptions)
+            if (window.MapLayers) window.MapLayers.setupMap()
         })
     }
 
@@ -2439,13 +2497,14 @@ function divideElectoralVotesProp(e, t) {
             }
             var f = "                    <h3>STATE SUMMARY</h3>                    <p>" + e.states_json[s].fields.name + "</p>                    <ul>" + u + "</ul>                    <p>Delegates: " + e.states_json[s].fields.electoral_votes + "</p><p>"+onQText+"</p>";
         } else {
-            var f = "                    <h3>STATE SUMMARY</h3>                    <p>" + e.states_json[s].fields.name + "</p>                    <ul>" + u + "</ul>                    <p>Electoral Votes: " + e.states_json[s].fields.electoral_votes + "</p>" + "                    <p>Popular Votes: " + e.states_json[s].fields.popular_votes.toLocaleString() + "</p>";
+            var f = "                    <h3>STATE SUMMARY</h3>                    <p>" + e.states_json[s].fields.name + "</p>                    <ul>" + u + "</ul>                    <p>" + e.seatName + ": " + e.states_json[s].fields.electoral_votes + "</p>" + "                    <p>Popular Votes: " + e.states_json[s].fields.popular_votes.toLocaleString() + "</p>";
         }
 		$("#state_info").html(f);
         issue_popup();
 	}
 
     rFunc = (t, i) => {
+        const validHex = (color, fallback) => /^#[0-9a-f]{6}$/i.test(String(color)) ? String(color) : fallback;
         for (var a = {}, s = 0; s < t.length; s++) {
             let item = t[s]
             // Find the result with the highest percent
@@ -2460,16 +2519,16 @@ function divideElectoralVotesProp(e, t) {
             // Add the result to the map
 
             const latest_oppo_visit = e.opponent_visits[e.opponent_visits.length - 1];
-            if (e.game_type_id === "3" && i == 1 && Object.values(latest_oppo_visit).includes(item.state)) {
+            if (e.game_type_id === "3" && i == 1 && latest_oppo_visit && Object.values(latest_oppo_visit).includes(item.state)) {
                 let cand = Object.keys(latest_oppo_visit)[Object.values(latest_oppo_visit).indexOf(item.state)];
                 cand = e.candidate_json.find(f=>f.pk===Number(cand));
 
                 a[item.abbr] = {
-                    fill: candidate ? r2h(_interpolateColor(h2r("#000000"), _interpolateColor(h2r(cand.fields.color_hex), h2r(candidate.fields.color_hex), gradient(Math.log((margin + 1)) * 4.5, 0, 1)), gradient(0.7, 0, 1))) : null
+                    fill: candidate ? r2h(_interpolateColor(h2r("#000000"), _interpolateColor(h2r(validHex(cand?.fields?.color_hex, "#000000")), h2r(validHex(candidate.fields.color_hex, "#000000")), gradient(Math.log((margin + 1)) * 4.5, 0, 1)), gradient(0.7, 0, 1))) : null
                 };
             } else {
                 a[item.abbr] = {
-                    fill: candidate ? r2h(_interpolateColor(h2r(campaignTrail_temp.margin_format), h2r(candidate.fields.color_hex), gradient(Math.log((margin + 1)) * 4.5, 0, 1))) : null
+                    fill: candidate ? r2h(_interpolateColor(h2r(validHex(campaignTrail_temp.margin_format, "#FFFFFF")), h2r(validHex(candidate.fields.color_hex, "#000000")), gradient(Math.log((margin + 1)) * 4.5, 0, 1))) : null
                 };
             }
           }
@@ -2635,7 +2694,7 @@ function divideElectoralVotesProp(e, t) {
                             if (e.primary) {
                                 n = "                        <h3>STATE RESULTS</h3>                        <p>" + e.states_json[o].fields.name + "</p>                        <p>Delegates: " + e.states_json[o].fields.electoral_votes + "<ul>" + _ + "</ul>                        </p>", $("#state_result").html(n)
                             } else {
-                                n = "                        <h3>STATE RESULTS</h3>                        <p>" + e.states_json[o].fields.name + "</p>                        <p>Electoral Votes: " + e.states_json[o].fields.electoral_votes + "<ul>" + _ + "</ul>                        </p>", $("#state_result").html(n)
+                                n = "                        <h3>STATE RESULTS</h3>                        <p>" + e.states_json[o].fields.name + "</p>                        <p>" + e.seatName + ": " + e.states_json[o].fields.electoral_votes + "<ul>" + _ + "</ul>                        </p>", $("#state_result").html(n)
                             }
 
                         }
@@ -3201,6 +3260,7 @@ function divideElectoralVotesProp(e, t) {
           var u='<div class="game_header"> ' + corrr + ' </div> <div id="main_content_area"> <div id="results_container"> <img class="person_image" src="' + l + '"/> <div id="final_results_description">' + s + '</div> ' + difficulty_string + ' <div id="overall_vote_statistics">' + c + ' <table class="final_results_table"> <br> <tr><th>Candidate</th><th>Electoral Votes</th> <th>Popular Votes</th><th>Popular Vote %</th></tr>' + r + ' </table> </div> </div> </div> <div id="map_footer"> <button class="final_menu_button" id="overall_results_button" disabled="disabled"> Final Election Results </button> <button class="final_menu_button" id="final_election_map_button"> Election Map </button> <button class="final_menu_button" id="state_results_button"> Results by State </button> <button class="final_menu_button" id="overall_details_button"> Overall Results Details </button> <button class="final_menu_button" id="recommended_reading_button"> Further Reading </button> <button class="final_menu_button" id="play_again_button"> Play Again! </button>  </div>'
         }
             $("#game_window").html(u);
+        if (window.MapLayers) window.MapLayers.renderResults('#overall_vote_statistics > table.final_results_table');
         prev = document.getElementById("difficulty_mult").innerHTML
         vvvv = setInterval(function() {
             if (document.getElementById("difficulty_mult") != null) {
@@ -3247,7 +3307,11 @@ function divideElectoralVotesProp(e, t) {
             a += '            <li><span style="color:' + i[s].color + "; background-color: " + i[s].color + '">--</span> ' + i[s].last_name + ":  " + l + "</li>"
         }
         let o = S(e.election_id),
-_ = '   <div class="game_header"> ' + corrr + ' </div> <div id="main_content_area"> <div id="map_container"></div> <div id="menu_container"> <div id="overall_result_container"> <div id="overall_result"> <h3>ELECTORAL VOTES</h3> <ul>' + a + "</ul><p>" + e.election_json[o].fields.winning_electoral_vote_number + ' to win</p> </div> </div> <div id="state_result_container"> <div id="state_result"> <h3>STATE RESULTS</h3> <p>Click on a state to view final results.</p> </div> </div> </div> </div> <div id="map_footer"> <button class="final_menu_button" id="overall_results_button"> Final Election Results </button> <button class="final_menu_button" id="final_election_map_button" disabled="disabled"> Election Map </button> <button class="final_menu_button" id="state_results_button"> Results by State </button> <button class="final_menu_button" id="overall_details_button"> Overall Results Details </button> <button class="final_menu_button" id="recommended_reading_button"> Further Reading </button> <button class="final_menu_button" id="play_again_button"> Play Again! </button> </div>    ';        $("#game_window").html(_), $("#map_container").usmap(t), $("#overall_results_button").click(function() {
+_ = '   <div class="game_header"> ' + corrr + ' </div> <div id="main_content_area"> <div id="map_container"></div> <div id="menu_container"> <div id="overall_result_container"> <div id="overall_result"> <h3>ELECTORAL VOTES</h3> <ul>' + a + "</ul><p>" + e.election_json[o].fields.winning_electoral_vote_number + ' to win</p> </div> </div> <div id="state_result_container"> <div id="state_result"> <h3>STATE RESULTS</h3> <p>Click on a state to view final results.</p> </div> </div> </div> </div> <div id="map_footer"> <button class="final_menu_button" id="overall_results_button"> Final Election Results </button> <button class="final_menu_button" id="final_election_map_button" disabled="disabled"> Election Map </button> <button class="final_menu_button" id="state_results_button"> Results by State </button> <button class="final_menu_button" id="overall_details_button"> Overall Results Details </button> <button class="final_menu_button" id="recommended_reading_button"> Further Reading </button> <button class="final_menu_button" id="play_again_button"> Play Again! </button> </div>    ';
+$("#game_window").html(_)
+$("#map_container").usmap(t)
+if (window.MapLayers) window.MapLayers.setupMap(Infinity)
+$("#overall_results_button").click(function() {
             p()
         }), $("#state_results_button").click(function() {
             g()
@@ -3316,7 +3380,9 @@ _ = '   <div class="game_header"> ' + corrr + ' </div> <div id="main_content_are
         for (s = 0; s < o.length; s++) g += '<option value="' + (20 + s) + '">Highest ' + o[s].last_name + " %</option>";
 
         var j='    <div class="game_header">    \t' + corrr + '\t</div>\t<div id="main_content_area">\t<div id="results_container">\t\t<h3 class="title_h3">Election Results and Data by State</h3>\t\t<div id="drop_down_area_state">\t\t\t<div id="sort_tab_area">\t\t\t<p>View states by:\t\t\t<select id="sort_tab">\t\t\t<option value="1">Alphabetical</option>\t\t\t<option value="2">Most Electoral Votes</option>\t\t\t<option value="3">Closest States</option>' + m + g + '</select>\t\t\t</p>\t\t\t</div>\t\t\t<div id="state_tab_area">\t\t\t<p>Select a state:\t\t\t<select id="state_tab">' + k(t) + '</select>\t\t\t</p>\t\t\t</div>\t\t</div>\t\t<div id="state_result_data_summary">' + T(t[0].state) + '</div>\t</div>\t<div id="results_container_description">\t</div>\t</div>\t<div id="map_footer">\t\t<button class="final_menu_button" id="overall_results_button">Final Election Results</button>\t\t<button class="final_menu_button" id="final_election_map_button">Election Map</button>\t\t<button class="final_menu_button" id="state_results_button" disabled="disabled">Results by State</button>\t\t<button class="final_menu_button" id="overall_details_button">Overall Results Details</button>\t\t<button class="final_menu_button" id="recommended_reading_button">Further Reading</button>\t\t<button class="final_menu_button" id="play_again_button">Play Again!</button>\t</div>';
-        $("#game_window").html(j), $("#sort_tab").change(function() {
+        $("#game_window").html(j)
+        if (window.MapLayers) window.MapLayers.setupStateResults()
+        $("#sort_tab").change(function() {
             if (1 == sort_tab.value) var e = k(t);
             else if (2 == sort_tab.value) e = k(i);
             else if (3 == sort_tab.value) e = k(a);
@@ -3325,6 +3391,7 @@ _ = '   <div class="game_header"> ' + corrr + ' </div> <div id="main_content_are
                 e = k(l[s].values)
             } else s = sort_tab.value - 20, e = k(o[s].values);
             $("#state_tab").html(e);
+            if (window.MapLayers) window.MapLayers.filterStateResults()
             var n = T(state_tab.value);
             $("#state_result_data_summary").html(n)
         }), $("#state_tab").change(function() {
@@ -3396,7 +3463,9 @@ _ = '   <div class="game_header"> ' + corrr + ' </div> <div id="main_content_are
     r += '</tbody> </table><p><b><a style="font-size:15px;" href="' +
         game_url +
         '">GAME LINK</a><br> <button id="ExportFileButton" onclick="exportResults()" style="position: absolute; margin-top:10px;margin-left:-70px;">Export Game as File</button></b></p><br><br /> <br /></div></div><div id="map_footer"><button class="final_menu_button" id="overall_results_button">Final Election Results</button><button class="final_menu_button" id="final_election_map_button">Election Map</button><button class="final_menu_button" id="state_results_button">Results by State</button><button class="final_menu_button" id="overall_details_button" disabled="disabled">Overall Results Details</button><button class="final_menu_button" id="recommended_reading_button">Further Reading</button><button class="final_menu_button" id="play_again_button">Play Again!</button></div> </div> </div> </div>';  
-           $("#game_window").html(r), $("#overall_results_button").click(function() {
+           $("#game_window").html(r)
+           if (window.MapLayers) window.MapLayers.renderResults('#overall_details_container #overall_election_details table');
+           $("#overall_results_button").click(function() {
             p()
         }), $("#final_election_map_button").click(function() {
             h()
@@ -3562,7 +3631,7 @@ _ = '   <div class="game_header"> ' + corrr + ' </div> <div id="main_content_are
                     for (var j = 0; j < e.answer_score_state_json.length; j++) e.answer_score_state_json[j].fields.state == f[a].state_multipliers[r].state && e.answer_score_state_json[j].fields.answer == e.player_answers[d] && e.answer_score_state_json[j].fields.candidate == e.candidate_id && e.answer_score_state_json[j].fields.affected_candidate == i[a] && (w += e.answer_score_state_json[j].fields.state_multiplier);
                 if (0 == a) {
                     e.running_mate_state_id == f[a].state_multipliers[r].state && (w += .004 * f[a].state_multipliers[r].state_multiplier);
-                    for (d = 0; d < e.player_visits.length; d++) e.player_visits[d] == f[a].state_multipliers[r].state && (w += .005 * Math.max(.1, f[a].state_multipliers[r].state_multiplier) * (e.shining_data.visit_multiplier ?? 1))
+                    for (d = 0; d < e.player_visits.length; d++) e.player_visits[d] == f[a].state_multipliers[r].state && (w += (Number(e.visit_increase) >= 0 ? Number(e.visit_increase) : .005) * Math.max(.1, f[a].state_multipliers[r].state_multiplier) * (e.shining_data.visit_multiplier ?? 1))
                 }
                 f[a].state_multipliers[r].state_multiplier += w
             }
