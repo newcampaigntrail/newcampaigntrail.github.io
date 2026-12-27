@@ -756,8 +756,6 @@ var changeGameDisp = (hide) => {
         <p style='color: #000000;'>Assistant Writer.</p>
         <h3 style='color: #000000;'>TotalRozza</h3>
         <p style='color: #000000;'>Assistant Writer.</p>
-        <h3 style='color: #000000;'>Autumnite</h3>
-        <p style='color: #000000;'>Assistant Writer.</p>
         <h3 style='color: #000000;'>Pabsie</h3>
         <p style='color: #000000;'>Assistant Writer.</p>
         <h3 style='color: #000000;'>Twinbuz</h3>
