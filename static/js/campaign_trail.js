@@ -56,7 +56,7 @@ e.SelAnsContText = "Please select an answer before continuing!";
 
 e.visit_increase = 0.005;
 e.visits_frequency = 2;
-e.seatName = "Electoral Votes"
+e.seatName != "ELECTORAL VOTES"
 
 function substitutePlaceholders(str) {
   if (!str || typeof str !== "string") return str;
